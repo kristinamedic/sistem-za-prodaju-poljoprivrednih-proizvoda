@@ -2,10 +2,35 @@
 <html lang="sr">
 <head>
     <meta charset="UTF-8">
-    <title>Online pijaca</title>
+    <title>Poljoprivredna pijaca</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Poljoprivredna pijaca</h1>
-    <p>Aplikacija je uspešno pokrenuta.</p>
+    <header>
+        <h1>Poljoprivredna pijaca</h1>
+        <p>Direktno povezivanje proizvođača, kupaca i distributera</p>
+    </header>
+
+    <main>
+        <h2>Korisnici aplikacije</h2>
+
+        <div class="roles">
+            <div class="role">
+                <h3>Poljoprivrednici</h3>
+                <p>Objavljuju proizvode, cene i raspoložive količine.</p>
+            </div>
+
+            <div class="role">
+                <h3>Kupci</h3>
+                <p>Pregledaju proizvode i kreiraju porudžbine.</p>
+            </div>
+
+            <div class="role">
+                <h3>Distributeri</h3>
+                <p>Preuzimaju proizvode i prate status dostave.</p>
+            </div>
+        </div>
+    </main>
 </body>
 </html>
