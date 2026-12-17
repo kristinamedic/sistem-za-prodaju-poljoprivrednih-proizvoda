@@ -10,6 +10,24 @@
     <header>
         <h1>Poljoprivredna pijaca</h1>
         <p>Direktno povezivanje proizvođača, kupaca i distributera</p>
+
+        {% if current_user.is_authenticated %}
+
+            <p>
+                Prijavljeni korisnik:
+                {{ current_user.ime }} {{ current_user.prezime }}
+            </p>
+
+            <form method="POST" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Odjavi se</button>
+            </form>
+
+        {% else %}
+
+            <a href="{{ url_for('login') }}">Prijavi se</a>
+
+        {% endif %}
     </header>
 
     <main>

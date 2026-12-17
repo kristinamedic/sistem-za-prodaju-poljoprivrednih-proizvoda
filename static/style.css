@@ -1,0 +1,88 @@
+.login-container {
+    max-width: 400px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.login-container h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.login-container form {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-container label {
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.login-container input {
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+.login-container input:focus {
+    outline: 2px solid #3f6f44;
+}
+
+.login-container button {
+    padding: 12px;
+    background-color: #3f6f44;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.login-container button:hover {
+    background-color: #305735;
+}
+
+.login-container button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.login-container a {
+    display: block;
+    margin-top: 20px;
+    text-align: center;
+    color: #3f6f44;
+    text-decoration: none;
+}
+
+.login-container a:hover {
+    text-decoration: underline;
+}
+.greska {
+    color: #b22222;
+    text-align: center;
+    margin-bottom: 15px;
+}
+header a,
+header button {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: white;
+    color: #3f6f44;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+header a:hover,
+header button:hover {
+    background-color: #e0ebdf;
+}
