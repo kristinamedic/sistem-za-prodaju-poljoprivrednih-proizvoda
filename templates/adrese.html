@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block naslov %}Moje adrese{% endblock %}
+
+{% block sadrzaj %}
+
+    <h2>Moje adrese</h2>
+
+    <a href="{{ url_for('kupac') }}" class="dugme">
+        Nazad na korisničku stranicu
+    </a>
+
+    {% for kategorija, poruka in get_flashed_messages(with_categories=true) %}
+        <p class="{{ 'uspeh' if kategorija == 'uspeh' else 'greska' }}">
+            {{ poruka }}
+        </p>
+    {% endfor %}
+
+    <div class="login-container">
+
+        {% if adresa %}
+            <h2>Izmena adrese</h2>
+        {% else %}
+            <h2>Nova adresa</h2>
+        {% endif %}
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label for="ulica">Ulica</label>
+            <input type="text" id="ulica" name="ulica"
+                   value="{{ request.form.get('ulica', adresa.ulica if adresa else '') }}"
+                   maxlength="100" required>
+
+            <label for="broj">Broj</label>
+            <input type="text" id="broj" name="broj"
+                   value="{{ request.form.get('broj', adresa.broj if adresa else '') }}"
+                   maxlength="10" required>
+
+            <label for="grad">Grad</label>
+            <input type="text" id="grad" name="grad"
+                   value="{{ request.form.get('grad', adresa.grad if adresa else '') }}"
+                   maxlength="50" required>
+
+            <label for="postanski_broj">Poštanski broj</label>
+            <input type="text" id="postanski_broj" name="postanski_broj"
+                   value="{{ request.form.get('postanski_broj', adresa.postanski_broj if adresa else '') }}"
+                   maxlength="5" required>
+
+            <button type="submit">
+                {% if adresa %}
+                    Sačuvaj izmene
+                {% else %}
+                    Dodaj adresu
+                {% endif %}
+            </button>
+
+        </form>
+
+        {% if adresa %}
+            <a href="{{ url_for('adrese') }}">Odustani od izmene</a>
+        {% endif %}
+
+    </div>
+
+    <h2>Sačuvane adrese</h2>
+
+    {% for stavka in sve_adrese %}
+
+        <div class="adresa">
+
+            <h3>{{ stavka.ulica }} {{ stavka.broj }}</h3>
+
+            <p>{{ stavka.postanski_broj }} {{ stavka.grad }}</p>
+
+            <div class="akcije">
+
+                <a href="{{ url_for('adrese', id_adrese=stavka.id_adrese) }}"
+                   class="dugme">
+                    Izmeni
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('obrisi_adresu', id_adrese=stavka.id_adrese) }}">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit" class="dugme-brisanje">
+                        Obriši
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+    {% else %}
+
+        <p>Trenutno nemate sačuvanih adresa.</p>
+
+    {% endfor %}
+
+{% endblock %}

@@ -16,13 +16,16 @@
         <div class="login-container">
             <h2>Prijava</h2>
 
-            {% for poruka in get_flashed_messages() %}
-                <p class="greska">{{ poruka }}</p>
+            {% for kategorija, poruka in get_flashed_messages(with_categories=true) %}
+                <p class="{{ 'uspeh' if kategorija == 'uspeh' else 'greska' }}">
+                    {{ poruka }}
+                </p>
             {% endfor %}
 
             <form method="POST" action="{{ url_for('login') }}">
 
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
 
                 <label for="imejl">Imejl</label>
                 <input type="email" id="imejl" name="imejl" required>
@@ -34,7 +37,13 @@
 
             </form>
 
-            <a href="{{ url_for('index') }}">Nazad na početnu stranicu</a>
+            <a href="{{ url_for('registracija') }}">
+                Nemate nalog? Registrujte se
+            </a>
+
+            <a href="{{ url_for('index') }}">
+                Nazad na početnu stranicu
+            </a>
         </div>
     </main>
 </body>

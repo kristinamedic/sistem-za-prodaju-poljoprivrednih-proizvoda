@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Registracija kupca</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Poljoprivredna pijaca</h1>
+        <p>Registracija kupca</p>
+    </header>
+
+    <main>
+        <div class="login-container">
+            <h2>Registracija</h2>
+
+            {% for poruka in get_flashed_messages() %}
+                <p class="greska">{{ poruka }}</p>
+            {% endfor %}
+
+            <form method="POST" action="{{ url_for('registracija') }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label for="ime">Ime</label>
+                <input type="text" id="ime" name="ime"
+                       value="{{ request.form.get('ime', '') }}"
+                       maxlength="50" required>
+
+                <label for="prezime">Prezime</label>
+                <input type="text" id="prezime" name="prezime"
+                       value="{{ request.form.get('prezime', '') }}"
+                       maxlength="50" required>
+
+                <label for="imejl">Imejl</label>
+                <input type="email" id="imejl" name="imejl"
+                       value="{{ request.form.get('imejl', '') }}"
+                       maxlength="120" required>
+
+                <label for="broj_telefona">Broj telefona</label>
+                <input type="tel" id="broj_telefona" name="broj_telefona"
+                       value="{{ request.form.get('broj_telefona', '') }}"
+                       placeholder="0601234567" required>
+
+                <label for="lozinka">Lozinka</label>
+                <input type="password" id="lozinka" name="lozinka"
+                       minlength="8" required>
+
+                <label for="potvrda_lozinke">Potvrda lozinke</label>
+                <input type="password" id="potvrda_lozinke"
+                       name="potvrda_lozinke" minlength="8" required>
+
+                <button type="submit">Registruj se</button>
+
+            </form>
+
+            <a href="{{ url_for('login') }}">
+                Već imate nalog? Prijavite se
+            </a>
+        </div>
+    </main>
+</body>
+</html>
