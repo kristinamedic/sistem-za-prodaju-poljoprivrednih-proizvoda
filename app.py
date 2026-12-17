@@ -6,6 +6,7 @@ from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from models import db, Korisnik
 from flask_wtf.csrf import CSRFProtect
+from flask import Flask, render_template, request, redirect, url_for, flash, abort
 
 @event.listens_for(Engine, "connect")
 def ukljuci_strane_kljuceve(konekcija, zapis):
@@ -31,6 +32,17 @@ login_manager.login_message = "Morate se prijaviti da biste pristupili ovoj stra
 @login_manager.user_loader
 def ucitaj_korisnika(id_korisnika):
     return db.session.get(Korisnik, int(id_korisnika))
+def preusmeri_korisnika():
+    if current_user.uloga == "poljoprivrednik":
+        return redirect(url_for("poljoprivrednik"))
+
+    elif current_user.uloga == "kupac":
+        return redirect(url_for("kupac"))
+
+    elif current_user.uloga == "dostavljac":
+        return redirect(url_for("dostavljac"))
+
+    abort(403)
 
 
 @app.route("/")
@@ -40,7 +52,7 @@ def index():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("index"))
+        return preusmeri_korisnika()
 
     if request.method == "POST":
         imejl = request.form.get("imejl", "").strip().lower()
@@ -56,8 +68,7 @@ def login():
 
         if korisnik and check_password_hash(korisnik.lozinka_hash, lozinka):
             login_user(korisnik)
-            return redirect(url_for("index"))
-
+            return preusmeri_korisnika()
         flash("Pogrešan imejl ili lozinka.")
 
     return render_template("login.html")
@@ -66,6 +77,31 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for("index"))
+@app.route("/poljoprivrednik")
+@login_required
+def poljoprivrednik():
+    if current_user.uloga != "poljoprivrednik":
+        abort(403)
+
+    return render_template("poljoprivrednik.html")
+
+
+@app.route("/kupac")
+@login_required
+def kupac():
+    if current_user.uloga != "kupac":
+        abort(403)
+
+    return render_template("kupac.html")
+
+
+@app.route("/dostavljac")
+@login_required
+def dostavljac():
+    if current_user.uloga != "dostavljac":
+        abort(403)
+
+    return render_template("dostavljac.html")
 
 
 if __name__ == "__main__":

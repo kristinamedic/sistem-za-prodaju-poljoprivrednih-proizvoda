@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block naslov %}{% endblock %}</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Poljoprivredna pijaca</h1>
+
+        <p>
+            Prijavljeni korisnik:
+            {{ current_user.ime }} {{ current_user.prezime }}
+        </p>
+
+        <form method="POST" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Odjavi se</button>
+        </form>
+    </header>
+
+    <main>
+        {% block sadrzaj %}
+        {% endblock %}
+    </main>
+</body>
+</html>
