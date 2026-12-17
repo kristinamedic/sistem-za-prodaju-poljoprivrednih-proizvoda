@@ -1,10 +1,11 @@
 from datetime import datetime
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
 
 db = SQLAlchemy()
 
 
-class Korisnik(db.Model):
+class Korisnik(UserMixin, db.Model):
     __tablename__ = "korisnik"
 
     id_korisnika = db.Column(db.Integer, primary_key=True)
@@ -14,6 +15,16 @@ class Korisnik(db.Model):
     lozinka_hash = db.Column(db.String(256), nullable=False)
     broj_telefona = db.Column(db.String(20), nullable=False)
     uloga = db.Column(db.String(20), nullable=False)
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "uloga IN ('poljoprivrednik', 'kupac', 'dostavljac')",
+            name="dozvoljena_uloga"
+        ),
+    )
+
+    def get_id(self):
+        return str(self.id_korisnika)
 
 
 class Adresa(db.Model):
@@ -47,6 +58,17 @@ class Proizvod(db.Model):
     raspoloziva_kolicina = db.Column(db.Numeric(10, 2), nullable=False)
     jedinica_mere = db.Column(db.String(20), nullable=False)
 
+    __table_args__ = (
+        db.CheckConstraint(
+            "cena > 0",
+            name="pozitivna_cena"
+        ),
+        db.CheckConstraint(
+            "raspoloziva_kolicina >= 0",
+            name="nenegativna_kolicina"
+        ),
+    )
+
 
 class Porudzbina(db.Model):
     __tablename__ = "porudzbina"
@@ -79,6 +101,16 @@ class Porudzbina(db.Model):
     )
     napomena = db.Column(db.String(500))
 
+    __table_args__ = (
+        db.CheckConstraint(
+            "status IN ('na_cekanju', 'potvrdjena', "
+            "'odbijena', 'spremna_za_preuzimanje', "
+            "'u_transportu', 'isporucena', "
+            "'otkazana', 'neuspela_dostava')",
+            name="dozvoljen_status"
+        ),
+    )
+
 
 class StavkaPorudzbine(db.Model):
     __tablename__ = "stavka_porudzbine"
@@ -102,5 +134,13 @@ class StavkaPorudzbine(db.Model):
             "id_porudzbine",
             "id_proizvoda",
             name="jedinstven_proizvod_u_porudzbini"
+        ),
+        db.CheckConstraint(
+            "kolicina > 0",
+            name="pozitivna_kolicina"
+        ),
+        db.CheckConstraint(
+            "jedinicna_cena > 0",
+            name="pozitivna_jedinicna_cena"
         ),
     )
