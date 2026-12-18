@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block naslov %}Moji proizvodi{% endblock %}
+
+{% block sadrzaj %}
+
+    <h2>Moji proizvodi</h2>
+
+    <a href="{{ url_for('poljoprivrednik') }}" class="dugme">
+        Nazad na korisničku stranicu
+    </a>
+
+    <a href="{{ url_for('forma_proizvoda') }}" class="dugme">
+        Dodaj proizvod
+    </a>
+
+    {% for kategorija, poruka in get_flashed_messages(with_categories=true) %}
+        <p class="{{ 'uspeh' if kategorija == 'uspeh' else 'greska' }}">
+            {{ poruka }}
+        </p>
+    {% endfor %}
+
+    {% for proizvod in proizvodi %}
+
+        <div class="proizvod">
+
+            <h3>{{ proizvod.naziv }}</h3>
+
+            {% if proizvod.opis %}
+                <p>{{ proizvod.opis }}</p>
+            {% endif %}
+
+            <p>
+                <strong>Kategorija:</strong>
+                {{ proizvod.kategorija }}
+            </p>
+
+            <p>
+                <strong>Cena:</strong>
+                {{ proizvod.cena }} RSD / {{ proizvod.jedinica_mere }}
+            </p>
+
+            <p>
+                <strong>Raspoloživa količina:</strong>
+                {{ proizvod.raspoloziva_kolicina }}
+                {{ proizvod.jedinica_mere }}
+            </p>
+
+            <div class="akcije">
+
+                <a href="{{ url_for('forma_proizvoda', id_proizvoda=proizvod.id_proizvoda) }}"
+                   class="dugme">
+                    Izmeni
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('obrisi_proizvod', id_proizvoda=proizvod.id_proizvoda) }}"
+                      onsubmit="return confirm('Da li ste sigurni da želite da obrišete proizvod?');">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit" class="dugme-brisanje">
+                        Obriši
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <p>Trenutno nemate unetih proizvoda.</p>
+
+    {% endfor %}
+
+{% endblock %}

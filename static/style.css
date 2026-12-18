@@ -86,7 +86,7 @@ header a:hover,
 header button:hover {
     background-color: #e0ebdf;
 }
-..uspeh {
+.uspeh {
     color: #287a32;
     text-align: center;
     font-weight: bold;
@@ -143,4 +143,35 @@ header button:hover {
 
 .dugme-brisanje:hover {
     background-color: #922b2b;
+}
+.proizvod {
+    background-color: white;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.proizvod h3 {
+    margin-top: 0;
+    color: #3f6f44;
+}
+.login-container select,
+.login-container textarea {
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 16px;
+    font-family: Arial, sans-serif;
+    background-color: white;
+}
+
+.login-container textarea {
+    resize: vertical;
+}
+
+.login-container select:focus,
+.login-container textarea:focus {
+    outline: 2px solid #3f6f44;
 }
