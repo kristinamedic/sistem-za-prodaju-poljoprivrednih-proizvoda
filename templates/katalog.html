@@ -10,6 +10,16 @@
         Nazad na korisničku stranicu
     </a>
 
+    <a href="{{ url_for('pregled_korpe') }}" class="dugme">
+        Moja korpa ({{ session.get('korpa', {}) | length }})
+    </a>
+
+    {% for kategorija, poruka in get_flashed_messages(with_categories=true) %}
+        <p class="{{ 'uspeh' if kategorija == 'uspeh' else 'greska' }}">
+            {{ poruka }}
+        </p>
+    {% endfor %}
+
     <div class="pretraga">
 
         <form method="GET" action="{{ url_for('katalog') }}">
@@ -52,9 +62,7 @@
                 <h3>{{ proizvod.naziv }}</h3>
 
                 {% if proizvod.opis %}
-
                     <p>{{ proizvod.opis }}</p>
-
                 {% endif %}
 
                 <p>
@@ -74,18 +82,39 @@
                     {{ proizvod.jedinica_mere }}
                 </p>
 
+                <form method="POST"
+                      action="{{ url_for('dodaj_u_korpu', id_proizvoda=proizvod.id_proizvoda) }}"
+                      class="forma-korpa">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label for="kolicina-{{ proizvod.id_proizvoda }}">
+                        Količina:
+                    </label>
+
+                    <input type="number"
+                           id="kolicina-{{ proizvod.id_proizvoda }}"
+                           name="kolicina"
+                           min="{{ 1 if proizvod.jedinica_mere == 'kom' else 0.01 }}"
+                           step="{{ 1 if proizvod.jedinica_mere == 'kom' else 0.01 }}"
+                           max="{{ proizvod.raspoloziva_kolicina }}"
+                           required>
+
+                    <button type="submit" class="dugme">
+                        Dodaj u korpu
+                    </button>
+
+                </form>
+
             </div>
 
         {% else %}
 
             {% if pretraga %}
-
                 <p>Nema proizvoda koji odgovaraju unetom nazivu.</p>
-
             {% else %}
-
                 <p>Trenutno nema dostupnih proizvoda.</p>
-
             {% endif %}
 
         {% endfor %}

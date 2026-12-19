@@ -215,3 +215,85 @@ header button:hover {
     font-size: 20px;
     color: #3f6f44;
 }
+.forma-korpa {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.forma-korpa label {
+    font-weight: bold;
+}
+
+.forma-korpa input {
+    padding: 10px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+.forma-korpa input:focus {
+    outline: 2px solid #3f6f44;
+}
+
+.tabela-korpe {
+    margin-top: 30px;
+    overflow-x: auto;
+}
+
+.tabela-korpe table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+.tabela-korpe th {
+    background-color: #3f6f44;
+    color: white;
+    padding: 15px;
+    text-align: left;
+}
+
+.tabela-korpe td {
+    padding: 15px;
+    border-bottom: 1px solid #dddddd;
+}
+
+.tabela-korpe tr:hover {
+    background-color: #edf3eb;
+}
+
+.ukupna-cena {
+    text-align: right;
+    color: #3f6f44;
+    font-size: 22px;
+    margin-top: 25px;
+}
+
+.roles {
+    flex-wrap: wrap;
+}
+
+.role {
+    min-width: 180px;
+}
+.porudzbina {
+    background-color: white;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.porudzbina h3 {
+    color: #3f6f44;
+}
+
+.porudzbina p {
+    margin: 10px 0;
+}
+
+.porudzbina .tabela-korpe {
+    margin-top: 20px;
+}

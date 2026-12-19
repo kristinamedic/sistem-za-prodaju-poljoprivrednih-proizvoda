@@ -1,7 +1,7 @@
 import secrets
 import re
 from decimal import Decimal
-from flask import Flask, render_template, request, redirect, url_for, flash, abort
+from flask import Flask, render_template, request, redirect, url_for, flash, abort, session
 from flask_login import LoginManager, login_user, logout_user, current_user, login_required
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -9,7 +9,8 @@ from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from models import db, Korisnik, Adresa, Porudzbina, Proizvod, StavkaPorudzbine
-
+from decimal import Decimal, ROUND_HALF_UP
+from sqlalchemy.exc import SQLAlchemyError
 
 # AKTIVIRANJE STRANIH KLJUCEVA
 
@@ -185,9 +186,12 @@ def registracija():
 
 # ODJAVLJIVANJE KORISNIKA
 
+# ODJAVLJIVANJE KORISNIKA
+
 @app.route("/logout", methods=["POST"])
 @login_required
 def logout():
+    session.pop("korpa", None)
     logout_user()
     return redirect(url_for("index"))
 
@@ -285,6 +289,16 @@ def forma_proizvoda(id_proizvoda=None):
         elif jedinica_mere == "kom" and Decimal(kolicina) % 1 != 0:
             flash("Količina za komade mora biti ceo broj.")
 
+        elif (
+            proizvod is not None
+            and proizvod_u_upotrebi(proizvod.id_proizvoda)
+            and (
+                naziv != proizvod.naziv
+                or jedinica_mere != proizvod.jedinica_mere
+            )
+        ):
+            flash("Naziv i jedinica mere već poručenog proizvoda ne mogu se menjati.")
+
         else:
             if proizvod is None:
                 proizvod = Proizvod(
@@ -321,7 +335,6 @@ def forma_proizvoda(id_proizvoda=None):
         kategorije=KATEGORIJE,
         jedinice_mere=JEDINICE_MERE
     )
-
 
 # PROVERA POVEZANOSTI PROIZVODA SA PORUDZBINOM
 
@@ -543,6 +556,344 @@ def dostavljac():
         abort(403)
 
     return render_template("dostavljac.html")
+
+
+# DODAVANJE PROIZVODA U KORPU
+
+@app.route("/kupac/korpa/dodaj/<int:id_proizvoda>",
+           methods=["POST"])
+@login_required
+def dodaj_u_korpu(id_proizvoda):
+    if current_user.uloga != "kupac":
+        abort(403)
+
+    proizvod = db.get_or_404(Proizvod, id_proizvoda)
+
+    kolicina = request.form.get("kolicina", "").strip().replace(",", ".")
+
+    if not re.fullmatch(r"[0-9]{1,8}(\.[0-9]{1,2})?", kolicina):
+        flash("Unesite ispravnu količinu.")
+        return redirect(url_for("katalog"))
+
+    kolicina = Decimal(kolicina)
+
+    if kolicina <= 0:
+        flash("Količina mora biti veća od nule.")
+        return redirect(url_for("katalog"))
+
+    if proizvod.jedinica_mere == "kom" and kolicina % 1 != 0:
+        flash("Količina za komade mora biti ceo broj.")
+        return redirect(url_for("katalog"))
+
+    korpa = session.get("korpa", {})
+
+    for stavka in korpa.values():
+        if stavka["id_poljoprivrednika"] != proizvod.id_poljoprivrednika:
+            flash("U korpi mogu biti samo proizvodi istog poljoprivrednika.")
+            return redirect(url_for("katalog"))
+
+    kljuc = str(id_proizvoda)
+
+    if kljuc in korpa:
+        kolicina += Decimal(korpa[kljuc]["kolicina"])
+
+    if kolicina > proizvod.raspoloziva_kolicina:
+        flash("Tražena količina nije dostupna.")
+        return redirect(url_for("katalog"))
+
+    korpa[kljuc] = {
+        "naziv": proizvod.naziv,
+        "cena": str(proizvod.cena),
+        "kolicina": str(kolicina),
+        "jedinica_mere": proizvod.jedinica_mere,
+        "id_poljoprivrednika": proizvod.id_poljoprivrednika
+    }
+
+    session["korpa"] = korpa
+
+    flash("Proizvod je dodat u korpu.", "uspeh")
+
+    return redirect(url_for("katalog"))
+
+# PREGLED KORPE
+
+@app.route("/kupac/korpa")
+@login_required
+def pregled_korpe():
+    if current_user.uloga != "kupac":
+        abort(403)
+
+    korpa = session.get("korpa", {})
+
+    stavke = []
+    ukupna_cena = Decimal("0.00")
+
+    for id_proizvoda, podaci in korpa.items():
+
+        cena = Decimal(podaci["cena"])
+        kolicina = Decimal(podaci["kolicina"])
+
+        iznos = (cena * kolicina).quantize(
+            Decimal("0.01"),
+            rounding=ROUND_HALF_UP
+        )
+
+        ukupna_cena += iznos
+
+        stavke.append({
+            "id_proizvoda": id_proizvoda,
+            "naziv": podaci["naziv"],
+            "cena": cena,
+            "kolicina": kolicina,
+            "jedinica_mere": podaci["jedinica_mere"],
+            "iznos": iznos
+        })
+
+    adrese_kupca = db.session.execute(
+        db.select(Adresa).where(
+            Adresa.id_korisnika == current_user.id_korisnika
+        ).order_by(Adresa.id_adrese)
+    ).scalars().all()
+
+    return render_template(
+        "korpa.html",
+        stavke=stavke,
+        ukupna_cena=ukupna_cena,
+        adrese=adrese_kupca
+    )
+
+# UKLANJANJE PROIZVODA IZ KORPE
+
+@app.route("/kupac/korpa/ukloni/<int:id_proizvoda>",
+           methods=["POST"])
+@login_required
+def ukloni_iz_korpe(id_proizvoda):
+    if current_user.uloga != "kupac":
+        abort(403)
+
+    korpa = session.get("korpa", {})
+
+    kljuc = str(id_proizvoda)
+
+    if kljuc in korpa:
+        del korpa[kljuc]
+
+        session["korpa"] = korpa
+
+        flash("Proizvod je uklonjen iz korpe.", "uspeh")
+
+    return redirect(url_for("pregled_korpe"))
+
+# KREIRANJE PORUDZBINE
+
+@app.route("/kupac/porudzbina/kreiranje", methods=["POST"])
+@login_required
+def kreiraj_porudzbinu():
+    if current_user.uloga != "kupac":
+        abort(403)
+
+    korpa = session.get("korpa", {})
+
+    if not korpa:
+        flash("Korpa je prazna.")
+        return redirect(url_for("pregled_korpe"))
+
+    id_adrese = request.form.get("id_adrese", type=int)
+    napomena = request.form.get("napomena", "").strip()
+
+    if not id_adrese:
+        flash("Izaberite adresu dostave.")
+        return redirect(url_for("pregled_korpe"))
+
+    if len(napomena) > 500:
+        flash("Napomena može imati najviše 500 karaktera.")
+        return redirect(url_for("pregled_korpe"))
+
+    adresa = pronadji_adresu(id_adrese)
+
+    try:
+        nova_porudzbina = Porudzbina(
+            id_kupca=current_user.id_korisnika,
+            id_adrese=adresa.id_adrese,
+            id_dostavljaca=None,
+            status="na_cekanju",
+            napomena=napomena
+        )
+
+        db.session.add(nova_porudzbina)
+        db.session.flush()
+
+        id_poljoprivrednika = None
+
+        for id_proizvoda, podaci in korpa.items():
+
+            proizvod = db.session.get(
+                Proizvod, int(id_proizvoda)
+            )
+
+            if proizvod is None:
+                raise ValueError(
+                    "Jedan od proizvoda više nije dostupan. "
+                    "Uklonite ga iz korpe."
+                )
+
+            kolicina = Decimal(podaci["kolicina"])
+
+            if kolicina <= 0:
+                raise ValueError("Neispravna količina proizvoda.")
+
+            if proizvod.jedinica_mere == "kom" and kolicina % 1 != 0:
+                raise ValueError("Količina za komade mora biti ceo broj.")
+
+            if id_poljoprivrednika is None:
+                id_poljoprivrednika = proizvod.id_poljoprivrednika
+
+            elif proizvod.id_poljoprivrednika != id_poljoprivrednika:
+                raise ValueError(
+                    "Proizvodi moraju biti od istog poljoprivrednika."
+                )
+
+            if (
+                proizvod.cena != Decimal(podaci["cena"])
+                or proizvod.jedinica_mere != podaci["jedinica_mere"]
+                or proizvod.naziv != podaci["naziv"]
+                or proizvod.id_poljoprivrednika != podaci["id_poljoprivrednika"]
+            ):
+                raise ValueError(
+                    "Podaci o proizvodu su promenjeni. "
+                    "Uklonite proizvod iz korpe i dodajte ga ponovo."
+                )
+
+            if kolicina > proizvod.raspoloziva_kolicina:
+                raise ValueError(
+                    f"Nema dovoljno proizvoda: {proizvod.naziv}."
+                )
+
+            nova_stavka = StavkaPorudzbine(
+                id_porudzbine=nova_porudzbina.id_porudzbine,
+                id_proizvoda=proizvod.id_proizvoda,
+                kolicina=kolicina,
+                jedinicna_cena=proizvod.cena
+            )
+
+            db.session.add(nova_stavka)
+
+            proizvod.raspoloziva_kolicina -= kolicina
+
+        db.session.commit()
+
+        session.pop("korpa", None)
+
+        flash(
+            f"Porudžbina broj {nova_porudzbina.id_porudzbine} "
+            "je uspešno kreirana.",
+            "uspeh"
+        )
+
+        return redirect(url_for("pregled_korpe"))
+
+    except ValueError as greska:
+        db.session.rollback()
+        flash(str(greska))
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Došlo je do greške prilikom kreiranja porudžbine.")
+
+    return redirect(url_for("pregled_korpe"))
+
+# PREGLED PORUDZBINA
+
+@app.route("/porudzbine")
+@login_required
+def pregled_porudzbina():
+    if current_user.uloga not in ["kupac", "poljoprivrednik"]:
+        abort(403)
+
+    upit = (
+        db.select(
+            Porudzbina,
+            StavkaPorudzbine,
+            Proizvod,
+            Adresa,
+            Korisnik
+        )
+        .select_from(Porudzbina)
+        .join(
+            StavkaPorudzbine,
+            Porudzbina.id_porudzbine == StavkaPorudzbine.id_porudzbine
+        )
+        .join(
+            Proizvod,
+            StavkaPorudzbine.id_proizvoda == Proizvod.id_proizvoda
+        )
+        .join(
+            Adresa,
+            Porudzbina.id_adrese == Adresa.id_adrese
+        )
+    )
+
+    if current_user.uloga == "kupac":
+        upit = upit.join(
+            Korisnik,
+            Proizvod.id_poljoprivrednika == Korisnik.id_korisnika
+        ).where(
+            Porudzbina.id_kupca == current_user.id_korisnika
+        )
+
+    else:
+        upit = upit.join(
+            Korisnik,
+            Porudzbina.id_kupca == Korisnik.id_korisnika
+        ).where(
+            Proizvod.id_poljoprivrednika == current_user.id_korisnika
+        )
+
+    rezultati = db.session.execute(
+        upit.order_by(
+            Porudzbina.datum_kreiranja.desc(),
+            Porudzbina.id_porudzbine.desc()
+        )
+    ).all()
+
+    porudzbine = {}
+
+    for porudzbina, stavka, proizvod, adresa, korisnik in rezultati:
+
+        id_porudzbine = porudzbina.id_porudzbine
+
+        if id_porudzbine not in porudzbine:
+            porudzbine[id_porudzbine] = {
+                "id_porudzbine": id_porudzbine,
+                "datum": porudzbina.datum_kreiranja,
+                "korisnik": korisnik,
+                "adresa": adresa,
+                "napomena": porudzbina.napomena,
+                "stavke": [],
+                "ukupna_cena": Decimal("0.00")
+            }
+
+        iznos = (
+            stavka.kolicina * stavka.jedinicna_cena
+        ).quantize(
+            Decimal("0.01"),
+            rounding=ROUND_HALF_UP
+        )
+
+        porudzbine[id_porudzbine]["stavke"].append({
+            "naziv": proizvod.naziv,
+            "kolicina": stavka.kolicina,
+            "jedinica_mere": proizvod.jedinica_mere,
+            "cena": stavka.jedinicna_cena,
+            "iznos": iznos
+        })
+
+        porudzbine[id_porudzbine]["ukupna_cena"] += iznos
+
+    return render_template(
+        "porudzbine.html",
+        porudzbine=porudzbine.values()
+    )
 
 
 # POKRETANJE APLIKACIJE

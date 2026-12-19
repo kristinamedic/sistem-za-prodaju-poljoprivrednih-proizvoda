@@ -10,7 +10,7 @@
 
         <div class="role">
             <h3>Katalog proizvoda</h3>
-            <p>Pregled, pretraga i naručivanje proizvoda.</p>
+            <p>Pregled i pretraga dostupnih proizvoda.</p>
 
             <a href="{{ url_for('katalog') }}" class="dugme">
                 Katalog proizvoda
@@ -18,8 +18,21 @@
         </div>
 
         <div class="role">
+            <h3>Moja korpa</h3>
+            <p>Pregled izabranih proizvoda i kreiranje porudžbine.</p>
+
+            <a href="{{ url_for('pregled_korpe') }}" class="dugme">
+                Moja korpa ({{ session.get('korpa', {}) | length }})
+            </a>
+        </div>
+
+        <div class="role">
             <h3>Moje porudžbine</h3>
-            <p>Pregled i praćenje statusa porudžbina.</p>
+            <p>Pregled prethodno kreiranih porudžbina.</p>
+
+            <a href="{{ url_for('pregled_porudzbina') }}" class="dugme">
+                Moje porudžbine
+            </a>
         </div>
 
         <div class="role">

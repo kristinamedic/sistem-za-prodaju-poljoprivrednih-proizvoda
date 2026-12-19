@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block naslov %}Moja korpa{% endblock %}
+
+{% block sadrzaj %}
+
+    <h2>Moja korpa</h2>
+
+    <a href="{{ url_for('kupac') }}" class="dugme">
+        Nazad na korisničku stranicu
+    </a>
+
+    <a href="{{ url_for('katalog') }}" class="dugme">
+        Nastavi kupovinu
+    </a>
+
+    {% for kategorija, poruka in get_flashed_messages(with_categories=true) %}
+        <p class="{{ 'uspeh' if kategorija == 'uspeh' else 'greska' }}">
+            {{ poruka }}
+        </p>
+    {% endfor %}
+
+    {% if stavke %}
+
+        <div class="tabela-korpe">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Proizvod</th>
+                        <th>Cena</th>
+                        <th>Količina</th>
+                        <th>Ukupno</th>
+                        <th>Akcija</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for stavka in stavke %}
+
+                        <tr>
+                            <td>{{ stavka.naziv }}</td>
+
+                            <td>{{ stavka.cena }} RSD</td>
+
+                            <td>
+                                {{ stavka.kolicina }}
+                                {{ stavka.jedinica_mere }}
+                            </td>
+
+                            <td>{{ stavka.iznos }} RSD</td>
+
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for('ukloni_iz_korpe', id_proizvoda=stavka.id_proizvoda) }}">
+
+                                    <input type="hidden" name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="dugme-brisanje">
+                                        Ukloni
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <h3 class="ukupna-cena">
+            Ukupna cena: {{ ukupna_cena }} RSD
+        </h3>
+
+        {% if adrese %}
+
+            <div class="login-container">
+
+                <h2>Podaci za dostavu</h2>
+
+                <form method="POST"
+                      action="{{ url_for('kreiraj_porudzbinu') }}"
+                      onsubmit="return confirm('Da li želite da potvrdite porudžbinu?');">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label for="id_adrese">Adresa dostave</label>
+
+                    <select name="id_adrese" id="id_adrese" required>
+
+                        <option value="">Izaberite adresu</option>
+
+                        {% for adresa in adrese %}
+
+                            <option value="{{ adresa.id_adrese }}">
+                                {{ adresa.ulica }}
+                                {{ adresa.broj }},
+                                {{ adresa.postanski_broj }}
+                                {{ adresa.grad }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <label for="napomena">Napomena (opciono)</label>
+
+                    <textarea name="napomena"
+                              id="napomena"
+                              rows="4"
+                              maxlength="500"></textarea>
+
+                    <button type="submit">Poruči</button>
+
+                </form>
+
+                <a href="{{ url_for('adrese') }}">
+                    Upravljanje adresama
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <p class="greska">
+                Pre kreiranja porudžbine morate dodati adresu dostave.
+            </p>
+
+            <a href="{{ url_for('adrese') }}" class="dugme">
+                Dodaj adresu
+            </a>
+
+        {% endif %}
+
+    {% else %}
+
+        <p>Vaša korpa je prazna.</p>
+
+    {% endif %}
+
+{% endblock %}
