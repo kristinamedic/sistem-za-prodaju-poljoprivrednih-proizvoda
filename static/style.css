@@ -175,3 +175,43 @@ header button:hover {
 .login-container textarea:focus {
     outline: 2px solid #3f6f44;
 }
+.pretraga {
+    margin-top: 25px;
+    margin-bottom: 30px;
+}
+
+.pretraga form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.pretraga input {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+.pretraga input:focus {
+    outline: 2px solid #3f6f44;
+}
+
+.katalog {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.katalog .proizvod {
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.katalog .proizvod h3 {
+    font-size: 20px;
+    color: #3f6f44;
+}

@@ -99,7 +99,9 @@ def login():
             return render_template("login.html")
 
         korisnik = db.session.execute(
-            db.select(Korisnik).where(Korisnik.imejl == imejl)
+            db.select(Korisnik).where(
+                Korisnik.imejl == imejl
+            )
         ).scalar_one_or_none()
 
         if korisnik and check_password_hash(korisnik.lozinka_hash, lozinka):
@@ -149,7 +151,9 @@ def registracija():
 
         else:
             postojeci_korisnik = db.session.execute(
-                db.select(Korisnik).where(Korisnik.imejl == imejl)
+                db.select(Korisnik).where(
+                    Korisnik.imejl == imejl
+                )
             ).scalar_one_or_none()
 
             if postojeci_korisnik:
@@ -219,11 +223,6 @@ def proizvodi():
     )
 
 
-# DODAVANJE PROIZVODA
-
-@app.route("/poljoprivrednik/proizvodi/dodavanje",
-           methods=["GET", "POST"])
-@login_required
 # PROVERA VLASNISTVA NAD PROIZVODOM
 
 def pronadji_proizvod(id_proizvoda):
@@ -307,6 +306,7 @@ def forma_proizvoda(id_proizvoda=None):
 
             try:
                 db.session.commit()
+
                 flash(poruka, "uspeh")
                 return redirect(url_for("proizvodi"))
 
@@ -321,6 +321,7 @@ def forma_proizvoda(id_proizvoda=None):
         kategorije=KATEGORIJE,
         jedinice_mere=JEDINICE_MERE
     )
+
 
 # PROVERA POVEZANOSTI PROIZVODA SA PORUDZBINOM
 
@@ -352,6 +353,7 @@ def obrisi_proizvod(id_proizvoda):
     try:
         db.session.delete(proizvod)
         db.session.commit()
+
         flash("Proizvod je uspešno obrisan.", "uspeh")
 
     except IntegrityError:
@@ -359,6 +361,7 @@ def obrisi_proizvod(id_proizvoda):
         flash("Brisanje proizvoda nije moguće.")
 
     return redirect(url_for("proizvodi"))
+
 
 # KUPAC
 
@@ -369,6 +372,40 @@ def kupac():
         abort(403)
 
     return render_template("kupac.html")
+
+
+# KATALOG I PRETRAGA PROIZVODA
+
+@app.route("/kupac/katalog")
+@login_required
+def katalog():
+    if current_user.uloga != "kupac":
+        abort(403)
+
+    pretraga = request.args.get("pretraga", "").strip()
+
+    proizvodi = db.session.execute(
+        db.select(Proizvod, Korisnik)
+        .join(
+            Korisnik,
+            Proizvod.id_poljoprivrednika == Korisnik.id_korisnika
+        )
+        .where(Proizvod.raspoloziva_kolicina > 0)
+        .order_by(Proizvod.naziv)
+    ).all()
+
+    if pretraga:
+        proizvodi = [
+            (proizvod, poljoprivrednik)
+            for proizvod, poljoprivrednik in proizvodi
+            if pretraga.casefold() in proizvod.naziv.casefold()
+        ]
+
+    return render_template(
+        "katalog.html",
+        proizvodi=proizvodi,
+        pretraga=pretraga
+    )
 
 
 # PROVERA VLASNISTVA NAD ADRESOM
@@ -388,8 +425,8 @@ def adresa_u_upotrebi(id_adrese):
     porudzbina = db.session.execute(
         db.select(Porudzbina).where(
             Porudzbina.id_adrese == id_adrese
-        )
-    ).scalars().first()
+        ).limit(1)
+    ).scalar_one_or_none()
 
     return porudzbina is not None
 
@@ -447,6 +484,7 @@ def adrese(id_adrese=None):
 
             try:
                 db.session.commit()
+
                 flash(poruka, "uspeh")
                 return redirect(url_for("adrese"))
 
@@ -486,6 +524,7 @@ def obrisi_adresu(id_adrese):
     try:
         db.session.delete(adresa)
         db.session.commit()
+
         flash("Adresa je uspešno obrisana.", "uspeh")
 
     except IntegrityError:

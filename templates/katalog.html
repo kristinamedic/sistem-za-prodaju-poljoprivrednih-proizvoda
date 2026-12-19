@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block naslov %}Katalog proizvoda{% endblock %}
+
+{% block sadrzaj %}
+
+    <h2>Katalog proizvoda</h2>
+
+    <a href="{{ url_for('kupac') }}" class="dugme">
+        Nazad na korisničku stranicu
+    </a>
+
+    <div class="pretraga">
+
+        <form method="GET" action="{{ url_for('katalog') }}">
+
+            <input type="text"
+                   name="pretraga"
+                   placeholder="Unesite naziv proizvoda"
+                   value="{{ pretraga }}"
+                   maxlength="100"
+                   aria-label="Naziv proizvoda">
+
+            <button type="submit" class="dugme">
+                Pretraži
+            </button>
+
+            <a href="{{ url_for('katalog') }}" class="dugme">
+                Prikaži sve
+            </a>
+
+        </form>
+
+    </div>
+
+    {% if pretraga %}
+
+        <h3>Rezultati pretrage za „{{ pretraga }}“</h3>
+
+    {% else %}
+
+        <h3>Dostupni proizvodi</h3>
+
+    {% endif %}
+
+    <div class="katalog">
+
+        {% for proizvod, poljoprivrednik in proizvodi %}
+
+            <div class="proizvod">
+
+                <h3>{{ proizvod.naziv }}</h3>
+
+                {% if proizvod.opis %}
+
+                    <p>{{ proizvod.opis }}</p>
+
+                {% endif %}
+
+                <p>
+                    <strong>Poljoprivrednik:</strong>
+                    {{ poljoprivrednik.ime }}
+                    {{ poljoprivrednik.prezime }}
+                </p>
+
+                <p>
+                    <strong>Cena:</strong>
+                    {{ proizvod.cena }} RSD / {{ proizvod.jedinica_mere }}
+                </p>
+
+                <p>
+                    <strong>Raspoloživa količina:</strong>
+                    {{ proizvod.raspoloziva_kolicina }}
+                    {{ proizvod.jedinica_mere }}
+                </p>
+
+            </div>
+
+        {% else %}
+
+            {% if pretraga %}
+
+                <p>Nema proizvoda koji odgovaraju unetom nazivu.</p>
+
+            {% else %}
+
+                <p>Trenutno nema dostupnih proizvoda.</p>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+{% endblock %}
