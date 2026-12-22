@@ -4,12 +4,12 @@
 
 {% block sadrzaj %}
 
-    <h2>Kupac</h2>
 
-    <div class="roles">
+
+<div class="kupac-opcije">
 
         <div class="role">
-            <h3>Katalog proizvoda</h3>
+            <h3>🐝Katalog proizvoda</h3>
             <p>Pregled i pretraga dostupnih proizvoda.</p>
 
             <a href="{{ url_for('katalog') }}" class="dugme">
@@ -18,7 +18,7 @@
         </div>
 
         <div class="role">
-            <h3>Moja korpa</h3>
+            <h3>🧺Moja korpa</h3>
             <p>Pregled izabranih proizvoda i kreiranje porudžbine.</p>
 
             <a href="{{ url_for('pregled_korpe') }}" class="dugme">
@@ -27,7 +27,7 @@
         </div>
 
         <div class="role">
-            <h3>Moje porudžbine</h3>
+            <h3>📦Moje porudžbine</h3>
             <p>Pregled prethodno kreiranih porudžbina.</p>
 
             <a href="{{ url_for('pregled_porudzbina') }}" class="dugme">
@@ -36,7 +36,7 @@
         </div>
 
         <div class="role">
-            <h3>Moje adrese</h3>
+            <h3>📍Moje adrese</h3>
             <p>Upravljanje adresama za dostavu.</p>
 
             <a href="{{ url_for('adrese') }}" class="dugme">

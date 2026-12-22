@@ -1,6 +1,5 @@
 import secrets
 import re
-from decimal import Decimal
 from flask import Flask, render_template, request, redirect, url_for, flash, abort, session
 from flask_login import LoginManager, login_user, logout_user, current_user, login_required
 from flask_wtf.csrf import CSRFProtect

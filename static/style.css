@@ -1,15 +1,149 @@
+/* OSNOVNI IZGLED APLIKACIJE */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #f4f7f2;
+    color: #263326;
+}
+
+header {
+    background-color: #3f6f44;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin-top: 0;
+}
+
+header a,
+header button {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: white;
+    color: #3f6f44;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+header a:hover,
+header button:hover {
+    background-color: #e0ebdf;
+}
+
+main {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+main h2 {
+    text-align: center;
+    color: #305735;
+    margin-bottom: 30px;
+}
+
+
+/* POCETNA STRANICA */
+
+.pocetna {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f4f7f2;
+    text-align: center;
+}
+
+.pocetna-sadrzaj {
+    margin: 0 auto;
+    padding: 30px;
+}
+
+.pocetna-sadrzaj h1 {
+    font-size: clamp(36px, 5vw, 60px);
+    color: #305735;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.pocetna-sadrzaj p {
+    font-size: 22px;
+    color: #536653;
+    margin-bottom: 40px;
+}
+
+.pocetna-sadrzaj .dugme {
+    padding: 15px 40px;
+    font-size: 18px;
+    border-radius: 8px;
+}
+
+
+/* KORISNICKE STRANICE */
+
+.roles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    max-width: 800px;
+    margin: 40px auto;
+}
+
+.role {
+    background-color: white;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.role h3 {
+    color: #305735;
+    font-size: 22px;
+    margin-top: 0;
+}
+
+.role p {
+    color: #555555;
+    line-height: 1.5;
+    margin-bottom: 25px;
+}
+
+.role .dugme {
+    margin-top: auto;
+}
+
+
+/* PRIJAVA, REGISTRACIJA I FORME */
+
 .login-container {
-    max-width: 400px;
+    max-width: 460px;
     margin: 40px auto;
     padding: 30px;
     background-color: white;
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
 }
 
 .login-container h2 {
     text-align: center;
+    margin-top: 0;
     margin-bottom: 25px;
+    color: #305735;
 }
 
 .login-container form {
@@ -22,15 +156,25 @@
     font-weight: bold;
 }
 
-.login-container input {
+.login-container input,
+.login-container select,
+.login-container textarea {
     padding: 12px;
     margin-bottom: 20px;
     border: 1px solid #cccccc;
     border-radius: 5px;
     font-size: 16px;
+    font-family: Arial, sans-serif;
+    background-color: white;
 }
 
-.login-container input:focus {
+.login-container textarea {
+    resize: vertical;
+}
+
+.login-container input:focus,
+.login-container select:focus,
+.login-container textarea:focus {
     outline: 2px solid #3f6f44;
 }
 
@@ -64,28 +208,17 @@
 .login-container a:hover {
     text-decoration: underline;
 }
+
+
+/* PORUKE O GRESCI I USPEHU */
+
 .greska {
     color: #b22222;
     text-align: center;
-    margin-bottom: 15px;
-}
-header a,
-header button {
-    display: inline-block;
-    padding: 10px 20px;
-    background-color: white;
-    color: #3f6f44;
-    border: none;
-    border-radius: 5px;
-    text-decoration: none;
-    font-size: 16px;
-    cursor: pointer;
+    font-weight: bold;
+    margin: 15px 0;
 }
 
-header a:hover,
-header button:hover {
-    background-color: #e0ebdf;
-}
 .uspeh {
     color: #287a32;
     text-align: center;
@@ -93,25 +226,64 @@ header button:hover {
     margin: 15px 0;
 }
 
+
+/* DUGMAD */
+
 .dugme {
     display: inline-block;
-    padding: 10px 18px;
+    padding: 12px 22px;
     background-color: #3f6f44;
     color: white;
     border: none;
-    border-radius: 5px;
+    border-radius: 6px;
     text-decoration: none;
     font-size: 15px;
+    text-align: center;
     cursor: pointer;
+    transition: background-color 0.3s;
 }
 
 .dugme:hover {
     background-color: #305735;
 }
 
+.dugme-brisanje {
+    padding: 12px 22px;
+    background-color: #b33939;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.dugme-brisanje:hover {
+    background-color: #922b2b;
+}
+
+
+/* AKCIJE I UPRAVLJANJE PODACIMA */
+
+.akcije {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.akcije form {
+    margin: 0;
+}
+
+
+/* ADRESE */
+
 .adresa {
     background-color: white;
-    padding: 20px;
+    padding: 25px;
+    margin-top: 20px;
     margin-bottom: 15px;
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -119,62 +291,33 @@ header button:hover {
 
 .adresa h3 {
     margin-top: 0;
+    color: #305735;
 }
 
-.akcije {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-}
 
-.akcije form {
-    margin: 0;
-}
+/* PROIZVODI */
 
-.dugme-brisanje {
-    padding: 10px 18px;
-    background-color: #b33939;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    font-size: 15px;
-    cursor: pointer;
-}
-
-.dugme-brisanje:hover {
-    background-color: #922b2b;
-}
 .proizvod {
     background-color: white;
-    padding: 20px;
+    padding: 25px;
     margin-top: 20px;
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow-wrap: anywhere;
 }
 
 .proizvod h3 {
     margin-top: 0;
-    color: #3f6f44;
-}
-.login-container select,
-.login-container textarea {
-    padding: 12px;
-    margin-bottom: 20px;
-    border: 1px solid #cccccc;
-    border-radius: 5px;
-    font-size: 16px;
-    font-family: Arial, sans-serif;
-    background-color: white;
+    color: #305735;
 }
 
-.login-container textarea {
-    resize: vertical;
+.proizvod p {
+    line-height: 1.5;
 }
 
-.login-container select:focus,
-.login-container textarea:focus {
-    outline: 2px solid #3f6f44;
-}
+
+/* PRETRAGA PROIZVODA */
+
 .pretraga {
     margin-top: 25px;
     margin-bottom: 30px;
@@ -200,9 +343,15 @@ header button:hover {
     outline: 2px solid #3f6f44;
 }
 
+
+/* KATALOG PROIZVODA */
+
 .katalog {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(250px, 1fr)
+    );
     gap: 20px;
 }
 
@@ -213,8 +362,12 @@ header button:hover {
 
 .katalog .proizvod h3 {
     font-size: 20px;
-    color: #3f6f44;
+    color: #305735;
 }
+
+
+/* DODAVANJE PROIZVODA U KORPU */
+
 .forma-korpa {
     display: flex;
     flex-direction: column;
@@ -237,9 +390,14 @@ header button:hover {
     outline: 2px solid #3f6f44;
 }
 
+
+/* KORPA I TABELE */
+
 .tabela-korpe {
     margin-top: 30px;
     overflow-x: auto;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .tabela-korpe table {
@@ -266,18 +424,14 @@ header button:hover {
 
 .ukupna-cena {
     text-align: right;
-    color: #3f6f44;
+    color: #305735;
     font-size: 22px;
     margin-top: 25px;
 }
 
-.roles {
-    flex-wrap: wrap;
-}
 
-.role {
-    min-width: 180px;
-}
+/* PREGLED PORUDZBINA */
+
 .porudzbina {
     background-color: white;
     padding: 25px;
@@ -287,7 +441,7 @@ header button:hover {
 }
 
 .porudzbina h3 {
-    color: #3f6f44;
+    color: #305735;
 }
 
 .porudzbina p {
@@ -296,4 +450,52 @@ header button:hover {
 
 .porudzbina .tabela-korpe {
     margin-top: 20px;
+}
+
+
+/* PRILAGODJAVANJE MANJIM EKRANIMA */
+
+@media (max-width: 650px) {
+
+    .roles {
+        grid-template-columns: 1fr;
+    }
+
+    .katalog {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 26px;
+    }
+
+    main {
+        padding: 15px;
+        margin: 15px auto;
+    }
+
+    .login-container {
+        padding: 20px;
+    }
+
+    .role {
+        padding: 20px;
+    }
+
+    .pocetna-sadrzaj p {
+        font-size: 18px;
+    }
+
+    .porudzbina {
+        padding: 15px;
+    }
+
+    .tabela-korpe th,
+    .tabela-korpe td {
+        padding: 10px;
+    }
 }
